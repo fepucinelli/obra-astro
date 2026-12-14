@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { archive, driveThumbnail } from "../../data/archive";
+import { archiveCollectionSchema, breadcrumbSchema, SITE_URL } from "../../lib/schema";
+
+const newestFirst = [...archive].reverse();
+const structuredData = [
+  archiveCollectionSchema(archive),
+  breadcrumbSchema([
+    { name: "Obra", url: `${SITE_URL}/` },
+    { name: "Arquivo", url: `${SITE_URL}/arquivo/` },
+  ]),
+];
+---
+
+<BaseLayout
+  title="arquivo"
+  description="Fotos e vídeos das edições da Obra, festa e coletivo de música eletrônica de Pelotas, reunidos desde 2019."
+  pageType="CollectionPage"
+  structuredData={structuredData}
+>
+  <header class="archive-hero">
+    <p class="archive-hero__kicker reveal">arquivo da obra · {archive.length} edições · desde 2019</p>
+    <h1 class="reveal">a memória<br />também move <br class="archive-hero__mobile-break" />a pista.</h1>
+    <p class="archive-hero__intro reveal">
+      <span>desde 2019, cada edição deixa</span>
+      <span>imagens, sons e gestos.</span>
+      <span>este arquivo reúne parte desse percurso</span>
+      <span>e mantém a pesquisa em circulação.</span>
+    </p>
+  </header>
+
+  <section class="archive-list" aria-label="edições da obra">
+    {newestFirst.map((edition) => {
+      const cover = edition.cover ?? edition.media.find((item) => item.type === "image");
+      return (
+        <a class="archive-row reveal" href={`/arquivo/${edition.slug}`}>
+          <span class="archive-row__index">{edition.index}</span>
+          <span class="archive-row__title">{edition.name}</span>
+          <span class="archive-row__meta">{edition.label}</span>
+          <span class="archive-row__count">{edition.media.length ? `${edition.media.length.toString().padStart(2, "0")} registros` : "acervo em organização"}</span>
+          <span class="archive-row__arrow" aria-hidden="true">↗</span>
+          {cover && <img class="archive-row__preview" src={cover.src ?? driveThumbnail(cover.id, 800)} alt="" loading="lazy" />}
+        </a>
+      );
+    })}
+  </section>
+</BaseLayout>
+
+<style>
+  .archive-hero { min-height: 72svh; padding: clamp(7.5rem, 10vw, 11rem) clamp(1.25rem, 4vw, 4rem) 4rem; display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(18rem, .65fr); grid-template-rows: auto 1fr auto; gap: 2rem 4rem; align-items: end; border-bottom: 1px solid var(--color-line); }
+  .archive-hero__kicker { grid-column: 1 / -1; align-self: start; font: .65rem/1.4 var(--font-mono); letter-spacing: .13em; }
+  .archive-hero h1 { grid-column: 1; max-width: 12ch; font-size: clamp(3.6rem, 8vw, 10rem); line-height: .84; letter-spacing: -.07em; font-weight: 400; text-transform: lowercase; }
+  .archive-hero__intro { grid-column: 2; color: var(--color-subtle); line-height: 1.45; }
+  .archive-hero__mobile-break { display: none; }
+  .archive-list { padding: 0 clamp(1.25rem, 4vw, 4rem); }
+  .archive-row { position: relative; display: grid; grid-template-columns: 4rem 1.7fr .8fr .8fr 2rem; gap: 1rem; align-items: center; min-height: 7.5rem; border-bottom: 1px solid var(--color-line); }
+  .archive-row:hover { color: var(--color-text); }
+  .archive-row__index, .archive-row__meta, .archive-row__count { font: .62rem/1.4 var(--font-mono); letter-spacing: .1em; color: var(--color-subtle); }
+  .archive-row__title { font-size: clamp(1.8rem, 4vw, 4.5rem); line-height: 1; letter-spacing: -.04em; text-transform: lowercase; }
+  .archive-row__arrow { justify-self: end; font-size: 1.2rem; }
+  .archive-row__preview { display: none; position: absolute; width: 16rem; height: 12rem; object-fit: cover; right: 7%; bottom: 60%; z-index: 5; filter: grayscale(1); pointer-events: none; }
+  @media (hover: hover) and (min-width: 900px) { .archive-row:hover .archive-row__preview { display: block; } }
+  @media (max-width: 760px) {
+    .archive-hero { grid-template-columns: 1fr; align-content: end; }
+    .archive-hero__kicker, .archive-hero h1, .archive-hero__intro { grid-column: 1; }
+    .archive-hero > * { min-width: 0; max-width: calc(100vw - 3.25rem); }
+    .archive-hero h1 { font-size: clamp(3rem, 14vw, 3.45rem); }
+    .archive-hero__intro { width: 100%; max-width: 100%; padding-right: 1rem; }
+    .archive-hero__intro span { display: block; }
+    .archive-hero__mobile-break { display: initial; }
+    .archive-row { grid-template-columns: 2rem 1fr auto; min-height: 6rem; }
+    .archive-row__index { grid-row: 1 / span 2; }
+    .archive-row__meta { display: block; grid-column: 2; }
+    .archive-row__count { display: none; }
+    .archive-row__arrow { grid-column: 3; grid-row: 1 / span 2; }
+    .archive-row__title { font-size: 1.65rem; }
+  }
+</style>

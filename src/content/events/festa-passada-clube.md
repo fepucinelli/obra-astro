@@ -4,7 +4,7 @@ description: "A edição de inverno no clube parceiro com foco em ambient e tech
 date: 2024-06-07
 image: "/images/blog/placeholder.jpg"
 location: "Clube Parceiro, São Paulo"
-draft: false
+draft: true
 ---
 
 A edição de inverno explorou territórios mais sombrios e introspectivos. Quatro horas de ambient techno, drone experimental e industrial suave que criaram uma experiência meditativa coletiva.

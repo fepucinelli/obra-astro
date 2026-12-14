@@ -1,0 +1,117 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { breadcrumbSchema, ORGANIZATION_ID, SITE_URL } from "../lib/schema";
+
+const structuredData = [
+  {
+    "@type": "AboutPage",
+    "@id": `${SITE_URL}/sobre/#about`,
+    url: `${SITE_URL}/sobre/`,
+    name: "Sobre a Obra",
+    description: "A Obra é uma festa e um coletivo de música eletrônica de Pelotas. A pesquisa começa no techno e atravessa outras sonoridades underground.",
+    inLanguage: "pt-BR",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": ORGANIZATION_ID },
+    mainEntity: { "@id": ORGANIZATION_ID },
+  },
+  breadcrumbSchema([
+    { name: "Obra", url: `${SITE_URL}/` },
+    { name: "Sobre", url: `${SITE_URL}/sobre/` },
+  ]),
+];
+---
+
+<BaseLayout
+  title="sobre a obra · techno em Pelotas"
+  description="A Obra é uma festa e um coletivo de música eletrônica de Pelotas. A pesquisa começa no techno e atravessa outras sonoridades underground."
+  pageType="AboutPage"
+  structuredData={structuredData}
+>
+  <header class="about-hero">
+    <p class="about-hero__kicker reveal">sobre a obra</p>
+    <h1 class="reveal">pesquisar.<br />abrir caminhos.<br />dividir a pista.</h1>
+  </header>
+
+  <section class="about-intro">
+    <p class="about-intro__number reveal">01</p>
+    <div class="about-intro__copy reveal">
+      <p class="about-intro__lead">
+        desde 2019, a obra transforma
+        pesquisa musical em pista.
+      </p>
+      <p>
+        somos festa e coletivo. a música é o ponto de partida: referências,
+        trajetórias e descobertas entram na conversa para aproximar, nunca para criar
+        distância. cada edição é construída por quem pesquisa, toca, produz e dança.
+      </p>
+    </div>
+  </section>
+
+  <section class="sound-research" aria-labelledby="sound-research-title">
+    <p class="sound-research__number reveal">02</p>
+    <div class="sound-research__copy reveal">
+      <h2 id="sound-research-title">techno como<br />ponto de partida.</h2>
+      <p>
+        com raízes em Pelotas, nossa pesquisa começa principalmente no techno,
+        mas não termina nele. a gente acompanha artistas, troca referências e
+        atravessa diferentes sonoridades da música eletrônica underground.
+        é dessa escuta contínua que nasce a curadoria de cada edição.
+      </p>
+    </div>
+  </section>
+
+  <section class="principles" aria-labelledby="principles-title">
+    <header class="principles__heading reveal">
+      <p>03</p>
+      <h2 id="principles-title">o que move<br />a obra</h2>
+    </header>
+    <ol class="principles__list">
+      <li class="reveal"><span>01</span><h3>pesquisa que aproxima</h3><p>compartilhar contexto para despertar curiosidade e ampliar a escuta.</p></li>
+      <li class="reveal"><span>02</span><h3>pista construída em conjunto</h3><p>quem toca, quem produz e quem dança participa do que toma forma.</p></li>
+      <li class="reveal"><span>03</span><h3>memória em movimento</h3><p>registros que prolongam as pessoas, os espaços e os sons de cada edição.</p></li>
+      <li class="reveal"><span>04</span><h3>cuidado em cada escolha</h3><p>curadoria, produção e comunicação feitas com intenção, sem excesso.</p></li>
+    </ol>
+  </section>
+
+  <section id="contato" class="contact" aria-labelledby="contact-title">
+    <p class="contact__number reveal">04</p>
+    <div class="contact__copy reveal">
+      <h2 id="contact-title">vamos<br />conversar.</h2>
+      <p>
+        propostas, projetos, imprensa ou uma conversa sobre música e pista.
+      </p>
+      <a href="mailto:obra.rec@gmail.com">obra.rec@gmail.com <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero { min-height: 78svh; padding: clamp(5rem, 12vw, 11rem) clamp(1.25rem, 4vw, 4rem) 4rem; display: grid; grid-template-columns: 1fr 3fr; gap: 2rem; align-items: end; border-bottom: 1px solid var(--color-line); }
+  .about-hero__kicker { align-self: start; font: .65rem/1.4 var(--font-mono); letter-spacing: .14em; }
+  .about-hero h1 { font-size: clamp(4rem, 12vw, 12rem); line-height: .8; letter-spacing: -.075em; font-weight: 400; text-transform: lowercase; }
+  .about-intro, .sound-research, .contact { padding: clamp(5rem, 11vw, 10rem) clamp(1.25rem, 4vw, 4rem); display: grid; grid-template-columns: 1fr 3fr; gap: 2rem; border-bottom: 1px solid var(--color-line); }
+  .about-intro__number, .sound-research__number, .contact__number, .principles__heading > p { font: .65rem/1 var(--font-mono); color: var(--color-subtle); }
+  .about-intro__copy { max-width: 65rem; }
+  .about-intro__lead { font-size: clamp(2rem, 5vw, 5.8rem); line-height: .94; letter-spacing: -.055em; margin-bottom: clamp(4rem, 8vw, 8rem); }
+  .about-intro__copy > p:last-child { max-width: 37rem; margin-left: auto; font-size: clamp(1.15rem, 2vw, 1.8rem); line-height: 1.35; color: var(--color-subtle); }
+  .sound-research__copy h2 { font-size: clamp(3rem, 8vw, 8rem); line-height: .86; letter-spacing: -.065em; font-weight: 400; text-transform: lowercase; margin-bottom: clamp(3rem, 7vw, 7rem); }
+  .sound-research__copy p { max-width: 42rem; margin-left: auto; font-size: clamp(1.15rem, 2vw, 1.8rem); line-height: 1.35; color: var(--color-subtle); }
+  .principles { padding: clamp(5rem, 11vw, 10rem) clamp(1.25rem, 4vw, 4rem); }
+  .principles__heading { display: grid; grid-template-columns: 1fr 3fr; gap: 2rem; margin-bottom: clamp(4rem, 8vw, 8rem); }
+  .principles__heading h2 { font-size: clamp(3rem, 8vw, 8rem); line-height: .86; letter-spacing: -.065em; font-weight: 400; text-transform: lowercase; }
+  .principles__list { list-style: none; margin: 0 0 0 25%; padding: 0; }
+  .principles__list li { display: grid; grid-template-columns: 3rem 1fr 1fr; gap: 2rem; padding: 2rem 0; border-top: 1px solid var(--color-line); align-items: start; }
+  .principles__list span { font: .6rem/1.4 var(--font-mono); color: var(--color-subtle); }
+  .principles__list h3 { font-size: clamp(1.4rem, 2.4vw, 2.5rem); font-weight: 400; line-height: 1.05; text-transform: lowercase; }
+  .principles__list p { color: var(--color-subtle); line-height: 1.45; }
+  .contact { border-top: 1px solid var(--color-line); border-bottom: 0; }
+  .contact__copy h2 { font-size: clamp(3rem, 8vw, 8rem); line-height: .86; letter-spacing: -.065em; font-weight: 400; text-transform: lowercase; margin-bottom: clamp(3rem, 7vw, 7rem); }
+  .contact__copy p { max-width: 34rem; font-size: clamp(1.15rem, 2vw, 1.8rem); line-height: 1.35; color: var(--color-subtle); margin-bottom: 2.5rem; }
+  .contact__copy a { display: flex; justify-content: space-between; width: min(100%, 42rem); padding: 1rem 0; border-bottom: 1px solid currentColor; font: clamp(.8rem, 1.3vw, 1rem)/1.2 var(--font-mono); letter-spacing: .08em; }
+  @media (max-width: 760px) {
+    .about-hero, .about-intro, .sound-research, .contact, .principles__heading { grid-template-columns: 1fr; }
+    .principles__list { margin-left: 0; }
+    .principles__list li { grid-template-columns: 2rem 1fr; }
+    .principles__list p { grid-column: 2; }
+  }
+</style>

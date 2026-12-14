@@ -3,17 +3,50 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   ogType?: string;
+  pageType?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
+
+import {
+  organizationSchema,
+  websiteSchema,
+  webPageSchema,
+} from "../lib/schema";
 
 const {
   title,
-  description = "Obra — Coletivo de música eletrônica brasileiro",
+  description = "Festa e coletivo de música eletrônica de Pelotas. Desde 2019, a Obra transforma pesquisa musical em pista, com o techno como ponto de partida.",
   ogImage = "/og-default.jpg",
+  ogImageAlt = "Obra — festa e coletivo de música eletrônica de Pelotas",
   ogType = "website",
+  pageType = "WebPage",
+  structuredData = [],
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://obra.xyz");
+const ogImageURL = new URL(ogImage, Astro.site || "https://obra.xyz");
+const isPublicLaunch = process.env.PUBLIC_SITE_INDEXABLE === "true";
+const extraStructuredData = Array.isArray(structuredData) ? structuredData : [structuredData];
+const pageSchemaTypes = new Set(["WebPage", "AboutPage", "CollectionPage", "ImageGallery"]);
+const hasExplicitPageSchema = extraStructuredData.some((entry) =>
+  pageSchemaTypes.has(String(entry["@type"])),
+);
+const jsonLdGraph = [
+  organizationSchema,
+  websiteSchema,
+  ...(!hasExplicitPageSchema
+    ? [webPageSchema({
+        url: canonicalURL.href,
+        name: `${title} — OBRA`,
+        description,
+        image: ogImageURL.href,
+        type: pageType,
+      })]
+    : []),
+  ...extraStructuredData,
+];
 ---
 
 <!DOCTYPE html>
@@ -25,24 +58,35 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://obra.xyz
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#080808" />
+    <meta name="theme-color" content="#050505" />
     <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" hreflang="pt-BR" href={canonicalURL} />
 
     <title>{title} — OBRA</title>
     <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={isPublicLaunch
+        ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        : "noindex, nofollow, noarchive"}
+    />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Obra" />
+    <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content={`${title} — OBRA`} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:url" content={canonicalURL} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={`${title} — OBRA`} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <!-- Fonts — self-hosted WOFF2, preloaded for LCP/FCP -->
     <link rel="preload" href="/fonts/new-science-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -55,14 +99,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://obra.xyz
     <!-- Structured data slot -->
     <slot name="head" />
 
-    <!-- JSON-LD: Organization (always emitted) -->
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "OBRA",
-      "url": "https://obra.xyz",
-      "description": "Obra — Coletivo de música eletrônica brasileiro",
-      "sameAs": []
+      "@graph": jsonLdGraph,
     })} />
   </head>
   <body class="bg-obra-black text-obra-white min-h-screen font-body">
@@ -73,24 +112,20 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://obra.xyz
     <div class="grain-overlay" aria-hidden="true"></div>
 
     <!-- Navigation -->
-    <header class="fixed top-0 left-0 right-0 z-50 border-b border-obra-muted/30">
-      <nav class="flex items-center justify-between px-6 md:px-12 py-4 bg-obra-black/90 backdrop-blur-sm">
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-obra-muted/20">
+      <nav class="flex items-center justify-between px-6 md:px-12 py-4 bg-obra-black/40 backdrop-blur-md">
         <a href="/" class="hover:opacity-75 transition-opacity" aria-label="OBRA — início">
           <img
             src="/images/obra-logo-white.png"
             alt="OBRA"
-            width="86"
-            height="36"
-            class="h-8 w-auto"
-            draggable="false"
+            class="header-symbol-canvas"
+            width="1723"
+            height="713"
           />
         </a>
-        <ul class="hidden md:flex items-center gap-8 font-mono text-sm tracking-widest uppercase">
-          <li><a href="/blog" class="hover:text-obra-accent transition-colors">Blog</a></li>
-          <li><a href="/events" class="hover:text-obra-accent transition-colors">Eventos</a></li>
-          <li><a href="/podcasts" class="hover:text-obra-accent transition-colors">Podcasts</a></li>
-          <li><a href="/about" class="hover:text-obra-accent transition-colors">Sobre</a></li>
-          <li><a href="/press" class="hover:text-obra-accent transition-colors">Press Kit</a></li>
+        <ul class="hidden md:flex items-center gap-8 font-mono text-xs tracking-widest lowercase">
+          <li><a href="/arquivo" class="transition-colors">arquivo</a></li>
+          <li><a href="/sobre" class="transition-colors">sobre</a></li>
         </ul>
         <!-- Mobile menu button -->
         <button id="mobile-menu-btn" class="md:hidden font-mono text-sm tracking-widest" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-nav">
@@ -100,11 +135,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://obra.xyz
       <!-- Mobile nav -->
       <div id="mobile-nav" class="hidden md:hidden bg-obra-black border-t border-obra-muted/30 px-6 py-4">
         <ul class="flex flex-col gap-4 font-mono text-sm tracking-widest uppercase">
-          <li><a href="/blog" class="hover:text-obra-accent transition-colors">Blog</a></li>
-          <li><a href="/events" class="hover:text-obra-accent transition-colors">Eventos</a></li>
-          <li><a href="/podcasts" class="hover:text-obra-accent transition-colors">Podcasts</a></li>
-          <li><a href="/about" class="hover:text-obra-accent transition-colors">Sobre</a></li>
-          <li><a href="/press" class="hover:text-obra-accent transition-colors">Press Kit</a></li>
+          <li><a href="/arquivo" class="transition-colors">arquivo</a></li>
+          <li><a href="/sobre" class="transition-colors">sobre</a></li>
         </ul>
       </div>
     </header>
@@ -113,64 +145,157 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://obra.xyz
       <slot />
     </main>
 
-    <footer class="border-t border-obra-muted/30 mt-24 px-6 md:px-12 py-12">
+    <audio id="site-audio" preload="none">
+      <source src="/audio/joachim-spieth-terrain-4.m4a" type="audio/mp4" />
+    </audio>
+    <button
+      id="site-audio-toggle"
+      type="button"
+      aria-pressed="false"
+      aria-label="Ativar som — Joachim Spieth, Terrain 4"
+      title="Joachim Spieth — Terrain 4"
+      class="fixed bottom-5 right-5 md:bottom-8 md:right-8 z-40 inline-flex items-center gap-2 rounded-full border border-obra-white/20 bg-obra-black/70 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-obra-muted backdrop-blur-md transition-colors hover:border-obra-white/50 hover:text-obra-white"
+    >
+      <span id="site-audio-indicator" class="h-1.5 w-1.5 rounded-full bg-obra-muted" aria-hidden="true"></span>
+      <span id="site-audio-label">ativar som</span>
+    </button>
+
+    <footer class="border-t border-obra-muted/30 px-6 md:px-12 py-12">
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
         <div>
           <img src="/images/obra-logo-combined-white.png" alt="OBRA" class="h-32 mb-2" />
-          <p class="font-body text-obra-muted text-sm">Coletivo de música eletrônica — Brasil</p>
+          <p class="font-body text-obra-muted text-sm">desde 2019, pesquisa musical transformada em pista.</p>
         </div>
-        <div class="flex gap-8 font-mono text-xs tracking-widest uppercase text-obra-muted">
-          <a href="/blog" class="hover:text-obra-accent transition-colors">Blog</a>
-          <a href="/events" class="hover:text-obra-accent transition-colors">Eventos</a>
-          <a href="/podcasts" class="hover:text-obra-accent transition-colors">Podcasts</a>
-          <a href="/about" class="hover:text-obra-accent transition-colors">Sobre</a>
-          <a href="/press" class="hover:text-obra-accent transition-colors">Press</a>
+        <div class="flex flex-col items-start md:items-end gap-5 text-obra-muted">
+          <div class="flex gap-8 font-mono text-xs tracking-widest uppercase">
+            <a href="/arquivo" class="transition-colors">arquivo</a>
+            <a href="/sobre" class="transition-colors">sobre</a>
+            <a href="mailto:obra.rec@gmail.com" class="transition-colors">contato</a>
+          </div>
+          <div class="flex items-center gap-4">
+            <a
+              href="https://www.instagram.com/obra___"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram da Obra"
+              title="Instagram"
+              class="transition-colors hover:text-obra-white"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://soundcloud.com/obra-coletivo"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="SoundCloud da Obra"
+              title="SoundCloud"
+              class="transition-colors hover:text-obra-white"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M3 14v-2M6 16v-6M9 18V8M12 19V7M15 17V9M18 16v-6M21 14v-2"></path>
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
-      <div class="mt-8 pt-8 border-t border-obra-muted/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <p class="font-mono text-xs text-obra-muted tracking-wider">© 2026 OBRA. Todos os direitos reservados.</p>
-        <a href="/admin" class="font-mono text-xs text-obra-muted/40 hover:text-obra-muted transition-colors tracking-widest">ADMIN</a>
+      <div class="mt-8 pt-8 border-t border-obra-muted/20">
+        <p class="font-mono text-xs text-obra-muted tracking-wider">© 2026 Obra</p>
       </div>
     </footer>
 
     <script>
-      // Mobile menu toggle with ARIA
-      const btn = document.getElementById('mobile-menu-btn');
-      const nav = document.getElementById('mobile-nav');
+      import { initReveal } from "../scripts/initReveal.ts";
 
-      btn?.addEventListener('click', () => {
-        const isHidden = nav?.classList.contains('hidden');
-        if (isHidden) {
-          nav?.classList.remove('hidden');
-          btn.setAttribute('aria-expanded', 'true');
-          btn.textContent = 'FECHAR';
-          const firstLink = nav?.querySelector<HTMLElement>('a');
-          firstLink?.focus({ preventScroll: true });
+      initReveal();
+
+      const btn = document.getElementById("mobile-menu-btn");
+      const nav = document.getElementById("mobile-nav");
+      const audio = document.getElementById("site-audio") as HTMLAudioElement | null;
+      const audioToggle = document.getElementById("site-audio-toggle");
+      const audioLabel = document.getElementById("site-audio-label");
+      const audioIndicator = document.getElementById("site-audio-indicator");
+
+      const setAudioState = (playing: boolean) => {
+        audioToggle?.setAttribute("aria-pressed", String(playing));
+        audioToggle?.setAttribute(
+          "aria-label",
+          playing
+            ? "Desativar som — Joachim Spieth, Terrain 4"
+            : "Ativar som — Joachim Spieth, Terrain 4",
+        );
+        if (audioLabel) audioLabel.textContent = playing ? "desativar som" : "ativar som";
+        audioIndicator?.classList.toggle("bg-obra-white", playing);
+        audioIndicator?.classList.toggle("bg-obra-muted", !playing);
+      };
+
+      const TARGET_VOLUME = 0.6;
+      let fadeFrame = 0;
+      let pauseTimer = 0;
+      let wantsPlaying = false;
+
+      const fadeAudio = (target: number, duration = 1800) => {
+        if (!audio) return;
+        cancelAnimationFrame(fadeFrame);
+        const initial = audio.volume;
+        const startedAt = performance.now();
+
+        const step = (now: number) => {
+          if (!audio) return;
+          const progress = Math.min((now - startedAt) / duration, 1);
+          audio.volume = initial + (target - initial) * progress;
+          if (progress < 1) fadeFrame = requestAnimationFrame(step);
+        };
+
+        fadeFrame = requestAnimationFrame(step);
+      };
+
+      audioToggle?.addEventListener("click", async () => {
+        if (!audio) return;
+        window.clearTimeout(pauseTimer);
+
+        if (!wantsPlaying) {
+          wantsPlaying = true;
+          if (audio.paused) audio.volume = 0;
+          try {
+            await audio.play();
+            fadeAudio(TARGET_VOLUME);
+            setAudioState(true);
+          } catch {
+            wantsPlaying = false;
+            setAudioState(false);
+          }
         } else {
-          nav?.classList.add('hidden');
-          btn.setAttribute('aria-expanded', 'false');
-          btn.textContent = 'MENU';
-          btn.focus();
+          wantsPlaying = false;
+          fadeAudio(0, 500);
+          pauseTimer = window.setTimeout(() => audio.pause(), 520);
+          setAudioState(false);
         }
       });
 
-      // Scroll reveal — skip animation if user prefers reduced motion
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const revealElements = document.querySelectorAll('.reveal');
+      audio?.addEventListener("ended", () => {
+        wantsPlaying = false;
+        setAudioState(false);
+      });
 
-      if (prefersReducedMotion) {
-        revealElements.forEach(el => el.classList.add('visible'));
-      } else {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-        revealElements.forEach(el => observer.observe(el));
-      }
+      btn?.addEventListener("click", () => {
+        const isHidden = nav?.classList.contains("hidden");
+        if (isHidden) {
+          nav?.classList.remove("hidden");
+          btn.setAttribute("aria-expanded", "true");
+          btn.textContent = "FECHAR";
+          const firstLink = nav?.querySelector<HTMLElement>("a");
+          firstLink?.focus({ preventScroll: true });
+        } else {
+          nav?.classList.add("hidden");
+          btn.setAttribute("aria-expanded", "false");
+          btn.textContent = "MENU";
+          btn.focus();
+        }
+      });
     </script>
   </body>
 </html>

@@ -5,7 +5,7 @@ date: 2024-08-23
 image: "/images/blog/placeholder.jpg"
 location: "Centro, São Paulo"
 ticketUrl: "https://ticket.example.com/techno-uprising"
-draft: false
+draft: true
 ---
 
 O subterrâneo chama.

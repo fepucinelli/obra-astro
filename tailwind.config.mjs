@@ -4,16 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        "obra-black": "#080808",
-        "obra-white": "#F0EDE6",
-        "obra-accent": "#C8FF00",
-        "obra-card": "#1A1A1A",
-        "obra-muted": "#444444",
+        "obra-black": "#050505",
+        "obra-white": "#F7F7F2",
+        "obra-accent": "#F7F7F2",
+        "obra-card": "#111111",
+        "obra-muted": "#777772",
       },
       fontFamily: {
         mono: ["New Science", "Courier New", "monospace"],
         display: ["New Science", "system-ui", "sans-serif"],
-        body: ["Barlow Condensed", "system-ui", "sans-serif"],
+        body: ["New Science", "system-ui", "sans-serif"],
       },
       letterSpacing: {
         widest: "0.3em",
