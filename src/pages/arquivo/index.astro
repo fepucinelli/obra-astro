@@ -1,0 +1,178 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { archive, driveThumbnail } from "../../data/archive";
+import { archiveCollectionSchema, breadcrumbSchema, SITE_URL } from "../../lib/schema";
+import { getArtists } from "../../lib/artists";
+
+const artists = getArtists();
+
+const newestFirst = [...archive].reverse();
+const structuredData = [
+  archiveCollectionSchema(archive),
+  breadcrumbSchema([
+    { name: "Obra", url: `${SITE_URL}/` },
+    { name: "Arquivo", url: `${SITE_URL}/arquivo/` },
+  ]),
+];
+---
+
+<BaseLayout
+  title="arquivo"
+  description="Fotos e vídeos das edições da Obra, festa e coletivo de música eletrônica de Pelotas, reunidos desde 2019."
+  pageType="CollectionPage"
+  structuredData={structuredData}
+>
+  <header class="archive-hero">
+    <p class="archive-hero__kicker reveal">arquivo da obra · {archive.length} edições</p>
+    <h1 class="reveal">o que ficou<br />de cada noite.</h1>
+    <p class="archive-hero__intro reveal">
+      <span>fotos, vídeos e lineups de cada edição.</span>
+      <span>algumas pastas ainda estão sendo organizadas.</span>
+    </p>
+  </header>
+
+  <section class="archive-list" aria-label="edições da obra">
+    {newestFirst.map((edition) => {
+      const cover = edition.cover ?? edition.media.find((item) => item.type === "image");
+      return (
+        <a class="archive-row reveal" href={`/arquivo/${edition.slug}`}>
+          <span class="archive-row__index">{edition.index}</span>
+          <span class="archive-row__title">{edition.name}</span>
+          <span class="archive-row__meta">{edition.label}</span>
+          <span class="archive-row__count">{edition.media.length ? `${edition.media.length.toString().padStart(2, "0")} registros` : "acervo em organização"}</span>
+          <span class="archive-row__arrow" aria-hidden="true">↗</span>
+          {cover && <img class="archive-row__preview" src={cover.src ?? driveThumbnail(cover.id, 800)} alt="" loading="lazy" />}
+        </a>
+      );
+    })}
+  </section>
+
+  <section id="artistas" class="archive-artists" aria-labelledby="archive-artists-title">
+    <p class="archive-artists__kicker reveal">{artists.length} artistas</p>
+    <h2 id="archive-artists-title" class="reveal">quem já passou pela cabine</h2>
+    <ul class="archive-artists__list reveal">
+      {artists.map((artist) => {
+        const years = [...new Set(artist.appearances.map((a) => a.year).filter(Boolean))];
+        const span = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : years[0];
+        const count = artist.appearances.length;
+        const livesOnly = artist.appearances.every((a) => a.slug === "lives");
+        return (
+          <li class:list={["artist", { "artist--lives": livesOnly }]} tabindex="0" aria-describedby={`artist-card-${artist.slug}`}>
+            <span class="artist__name">{artist.name}</span>
+            <span class="artist__card" id={`artist-card-${artist.slug}`} role="tooltip">
+              <span class="artist__card-meta">{livesOnly ? "lives da pandemia" : `${count} ${count === 1 ? "edição" : "edições"}`}{span && ` · ${span}`}</span>
+              <span class="artist__card-name">{artist.name}</span>
+              <span class:list={["artist__card-list", { "artist__card-list--wide": count > 5 }]}>
+                {artist.appearances.map((a) => (
+                  <a href={`/arquivo/${a.slug}`}>
+                    <span>{a.edition}</span><span>{a.year}</span>
+                  </a>
+                ))}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</BaseLayout>
+
+<script>
+  // Place each artist card next to its name, inside the viewport (below by default, above if there's no room).
+  const GAP = 6;
+  const MARGIN = 12;
+  let active: HTMLElement | null = null;
+
+  const place = (item: HTMLElement) => {
+    const name = item.querySelector<HTMLElement>(".artist__name");
+    const card = item.querySelector<HTMLElement>(".artist__card");
+    if (!name || !card) return;
+    const r = name.getBoundingClientRect();
+    const header = document.querySelector("header.fixed")?.getBoundingClientRect().bottom ?? 0;
+    const minTop = header + MARGIN;
+    const spaceBelow = innerHeight - MARGIN - (r.bottom + GAP);
+    const spaceAbove = r.top - GAP - minTop;
+    card.style.removeProperty("--card-list-max");
+    let h = card.offsetHeight;
+    const goBelow = h <= spaceBelow || spaceBelow >= spaceAbove;
+    const room = goBelow ? spaceBelow : spaceAbove;
+    if (h > room) {
+      // Too tall for either side: let the edition list scroll inside the card.
+      const list = card.querySelector<HTMLElement>(".artist__card-list");
+      if (list) card.style.setProperty("--card-list-max", `${Math.max(80, list.offsetHeight - (h - room))}px`);
+      h = card.offsetHeight;
+    }
+    const w = card.offsetWidth;
+    const top = goBelow ? r.bottom + GAP : r.top - GAP - h;
+    const left = Math.min(Math.max(r.left, MARGIN), innerWidth - w - MARGIN);
+    // A transformed ancestor (reveal animation) can become the containing block of a fixed element,
+    // so measure where (0, 0) actually lands and compensate.
+    card.style.top = "0px";
+    card.style.left = "0px";
+    const origin = card.getBoundingClientRect();
+    card.style.top = `${Math.max(minTop, top) - origin.top}px`;
+    card.style.left = `${Math.max(MARGIN, left) - origin.left}px`;
+  };
+
+  document.querySelectorAll<HTMLElement>(".artist").forEach((item) => {
+    const open = () => { active = item; place(item); };
+    item.addEventListener("mouseenter", open);
+    item.addEventListener("focusin", open);
+  });
+  addEventListener("scroll", () => active && place(active), { passive: true });
+  addEventListener("resize", () => active && place(active));
+</script>
+
+<style>
+  .archive-hero { min-height: 72svh; padding: clamp(7.5rem, 10vw, 11rem) clamp(1.25rem, 4vw, 4rem) 4rem; display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(18rem, .65fr); grid-template-rows: auto 1fr auto; gap: 2rem 4rem; align-items: end; border-bottom: 1px solid var(--color-line); }
+  .archive-hero__kicker { grid-column: 1 / -1; align-self: start; font: .65rem/1.4 var(--font-mono); letter-spacing: .13em; }
+  .archive-hero h1 { grid-column: 1; max-width: 12ch; font-size: clamp(3.6rem, 8vw, 10rem); line-height: .84; letter-spacing: -.07em; font-weight: 400; text-transform: lowercase; }
+  .archive-hero__intro { grid-column: 2; color: var(--color-subtle); line-height: 1.45; }
+  .archive-list { padding: 0 clamp(1.25rem, 4vw, 4rem); }
+  .archive-row { position: relative; display: grid; grid-template-columns: 4rem 1.7fr .8fr .8fr 2rem; gap: 1rem; align-items: center; min-height: 7.5rem; border-bottom: 1px solid var(--color-line); }
+  .archive-row:hover { color: var(--color-text); }
+  .archive-row__index, .archive-row__meta, .archive-row__count { font: .62rem/1.4 var(--font-mono); letter-spacing: .1em; color: var(--color-subtle); }
+  .archive-row__title { font-size: clamp(1.8rem, 4vw, 4.5rem); line-height: 1; letter-spacing: -.04em; text-transform: lowercase; }
+  .archive-row__arrow { justify-self: end; font-size: 1.2rem; }
+  .archive-row__preview { display: none; position: absolute; width: 16rem; height: 12rem; object-fit: cover; right: 7%; bottom: 60%; z-index: 5; filter: grayscale(1); pointer-events: none; }
+  @media (hover: hover) and (min-width: 900px) { .archive-row:hover .archive-row__preview { display: block; } }
+  .archive-artists { position: relative; z-index: 10; padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 4vw, 4rem) clamp(5rem, 9vw, 8rem); display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 2.35fr); gap: 1.5rem 4rem; }
+  .archive-artists__kicker { grid-column: 1 / -1; font: .65rem/1.4 var(--font-mono); letter-spacing: .13em; color: var(--color-subtle); }
+  .archive-artists h2 { font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1; letter-spacing: -.03em; font-weight: 400; text-transform: lowercase; }
+  .archive-artists__list { display: flex; flex-wrap: wrap; gap: .4rem 0; font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.4; color: var(--color-subtle); }
+  .archive-artists__list li:not(:last-child)::after { content: "·"; padding: 0 .6em; opacity: .5; }
+  .artist { position: relative; cursor: default; outline: none; }
+  .artist__name { transition: color .2s; }
+  .artist--lives .artist__name { color: var(--color-muted); }
+  .artist:hover .artist__name, .artist:focus-within .artist__name { color: var(--color-text); }
+  .artist__card { position: fixed; top: 0; left: 0; z-index: 60; width: max-content; min-width: 14rem; max-width: min(22rem, calc(100vw - 2rem)); display: flex; flex-direction: column; gap: .6rem; padding: 1rem 1.1rem; background: var(--color-bg); border: 1px solid var(--color-line); color: var(--color-text); opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s; }
+  .artist__card::before, .artist__card::after { content: ""; position: absolute; left: 0; right: 0; height: .6rem; }
+  .artist__card::before { bottom: 100%; }
+  .artist__card::after { top: 100%; }
+  .artist:hover .artist__card, .artist:focus-within .artist__card { opacity: 1; visibility: visible; transition: opacity .18s; }
+  .artist__card-meta { font: .6rem/1.4 var(--font-mono); letter-spacing: .13em; color: var(--color-subtle); }
+  .artist__card-name { font-size: 1.5rem; line-height: 1; letter-spacing: -.03em; }
+  .artist__card-list { display: flex; flex-direction: column; border-top: 1px solid var(--color-line); }
+  .artist__card-list--wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
+  .artist__card:has(.artist__card-list--wide) { max-width: min(30rem, calc(100vw - 2rem)); }
+  .artist__card-list { max-height: var(--card-list-max, none); overflow-y: auto; }
+  .artist__card-list a { display: flex; justify-content: space-between; gap: 1.5rem; padding: .45rem 0; border-bottom: 1px solid var(--color-line); font: .68rem/1.3 var(--font-mono); letter-spacing: .06em; color: var(--color-subtle); text-transform: lowercase; transition: color .15s; }
+  .artist__card-list a:hover, .artist__card-list a:focus-visible { color: var(--color-text); }
+  .artist:focus-visible .artist__name { text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 760px) {
+    .archive-artists { grid-template-columns: 1fr; }
+    .artist__card-list--wide { grid-template-columns: 1fr; }
+    .archive-hero { grid-template-columns: 1fr; align-content: end; }
+    .archive-hero__kicker, .archive-hero h1, .archive-hero__intro { grid-column: 1; }
+    .archive-hero > * { min-width: 0; max-width: calc(100vw - 3.25rem); }
+    .archive-hero h1 { font-size: clamp(3rem, 14vw, 3.45rem); }
+    .archive-hero__intro { width: 100%; max-width: 100%; padding-right: 1rem; }
+    .archive-hero__intro span { display: block; }
+    .archive-row { grid-template-columns: 2rem 1fr auto; min-height: 6rem; }
+    .archive-row__index { grid-row: 1 / span 2; }
+    .archive-row__meta { display: block; grid-column: 2; }
+    .archive-row__count { display: none; }
+    .archive-row__arrow { grid-column: 3; grid-row: 1 / span 2; }
+    .archive-row__title { font-size: 1.65rem; }
+  }
+</style>

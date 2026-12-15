@@ -5,7 +5,7 @@ date: 2024-04-20
 cover: "/images/blog/placeholder.jpg"
 category: evento-interno
 tags: ["estúdio", "processo", "criação", "residência"]
-draft: false
+draft: true
 ---
 
 O estúdio funciona como laboratório. É onde as ideias brutas ganham forma antes de chegarem aos sistemas de som.

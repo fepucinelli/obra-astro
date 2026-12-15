@@ -5,7 +5,7 @@ date: 2024-01-15
 embedUrl: "https://soundcloud.com/obra-coletivo/frequencia-01"
 duration: "1:32:47"
 tags: ["ambient", "techno", "abertura", "brasil"]
-draft: false
+draft: true
 ---
 
 O primeiro episódio do Frequência chega como manifesto sonoro.

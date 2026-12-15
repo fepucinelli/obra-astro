@@ -1,0 +1,216 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { archive, drivePreview, driveThumbnail } from "../../data/archive";
+import {
+  alicerceEventSchema,
+  breadcrumbSchema,
+  editionGallerySchema,
+  SITE_URL,
+} from "../../lib/schema";
+
+export function getStaticPaths() {
+  return archive.map((edition) => ({ params: { slug: edition.slug }, props: { edition } }));
+}
+
+const { edition } = Astro.props;
+const cover = edition.cover ?? edition.media.find((item) => item.type === "image");
+const structuredData = [
+  editionGallerySchema(edition),
+  breadcrumbSchema([
+    { name: "Obra", url: `${SITE_URL}/` },
+    { name: "Arquivo", url: `${SITE_URL}/arquivo/` },
+    { name: edition.name, url: `${SITE_URL}/arquivo/${edition.slug}/` },
+  ]),
+  ...(edition.slug === "alicerce" ? [alicerceEventSchema(edition)] : []),
+];
+---
+
+<BaseLayout
+  title={edition.name}
+  description={`Fotos e vídeos de ${edition.name} no arquivo da Obra, festa e coletivo de música eletrônica de Pelotas.${edition.context ? ` ${edition.context}` : ""}`}
+  ogImage={cover ? (cover.src ?? driveThumbnail(cover.id, 1920)) : undefined}
+  ogImageAlt={`Registro de ${edition.name}`}
+  pageType="CollectionPage"
+  structuredData={structuredData}
+>
+  <header class="edition-hero">
+    <a class="edition-hero__back" href="/arquivo">← arquivo</a>
+    <span class="edition-hero__index">{edition.index}</span>
+    <h1>{edition.name}</h1>
+    <div class="edition-hero__meta">
+      <span>{edition.label}</span>
+      <span>{edition.credit ?? (edition.media.length ? `${edition.media.length} registros` : "acervo em organização")}</span>
+      {edition.credit && <span>{edition.media.length} registros</span>}
+    </div>
+  </header>
+
+  {edition.slug === "alicerce" && (
+    <section class="edition-context" aria-label="informações de obra alicerce">
+      <p>15 de agosto de 2026 · 22h às 08h</p>
+      <p>Porto Club · Pelotas, RS</p>
+      <p>{edition.lineup?.join(" · ")}</p>
+      <a href="https://shotgun.live/pt-br/events/obra-alicerce" target="_blank" rel="noopener noreferrer">ver registro do evento ↗</a>
+    </section>
+  )}
+
+  {edition.slug !== "alicerce" && (edition.venue || edition.lineup || edition.collaborators) && (
+    <section class="edition-facts" aria-label={`informações de ${edition.name}`}>
+      {edition.venue && <div><span>local</span><p>{edition.venue}</p></div>}
+      {edition.lineup && <div><span>lineup</span><p>{edition.lineup.join(" · ")}</p></div>}
+      {edition.collaborators && <div><span>coletivos</span><p>{edition.collaborators.join(" · ")}</p></div>}
+    </section>
+  )}
+
+  {edition.schedule && (
+    <section class="edition-schedule" aria-labelledby="edition-schedule-title">
+      <p>cronologia</p>
+      <div>
+        <h2 id="edition-schedule-title">lives de 2021</h2>
+        <ol>
+          {edition.schedule.map((item) => (
+            <li><time>{item.date}</time><span>{item.artists}</span></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {edition.context && (
+    <section class="edition-note" aria-label={`sobre ${edition.name}`}>
+      <p>{edition.context}</p>
+    </section>
+  )}
+
+  {edition.media.length ? (
+    <section class="media-grid" aria-label={`registros de ${edition.name}`}>
+      <div class="gallery-loader" data-gallery-loader role="status" aria-label="carregando registros">
+        <video autoplay muted loop playsinline preload="auto" poster="/media/site/obra-loader-poster.jpg" aria-hidden="true">
+          <source src="/media/site/obra-loader.mp4" type="video/mp4" />
+        </video>
+        <span>carregando registros</span>
+      </div>
+      {edition.media.map((item, index) => (
+        <figure class:list={["media-item", item.type === "video" && "media-item--video", index % 7 === 0 && "media-item--wide", "reveal"]}>
+          {item.type === "image" ? (
+            <a href={item.src ?? `https://drive.google.com/file/d/${item.id}/view`} target="_blank" rel="noopener noreferrer">
+              <img src={item.src ?? driveThumbnail(item.id, 1800)} alt={`${edition.name}: ${item.title}`} loading={index < 3 ? "eager" : "lazy"} decoding="async" />
+            </a>
+          ) : item.src ? (
+            <video controls playsinline preload="metadata" poster={item.poster}>
+              <source src={item.src} type="video/mp4" />
+              teu navegador não consegue reproduzir este vídeo.
+            </video>
+          ) : (
+            <iframe src={drivePreview(item.id)} title={`${edition.name}: ${item.title}`} allow="autoplay; fullscreen" loading="lazy"></iframe>
+          )}
+        </figure>
+      ))}
+    </section>
+  ) : (
+    <section class="empty-state">
+      <p>os registros desta edição estão sendo organizados.</p>
+      <a href={edition.driveUrl} target="_blank" rel="noopener noreferrer">abrir pasta no drive ↗</a>
+    </section>
+  )}
+
+  <nav class="edition-nav" aria-label="outras edições">
+    <a href="/arquivo">ver todas as edições <span aria-hidden="true">→</span></a>
+  </nav>
+</BaseLayout>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>(".media-grid");
+  const loader = gallery?.querySelector<HTMLElement>("[data-gallery-loader]");
+
+  if (gallery && loader) {
+    const eagerImages = Array.from(gallery.querySelectorAll<HTMLImageElement>("img")).slice(0, 3);
+    let assetsReady = eagerImages.length === 0 || eagerImages.every((image) => image.complete);
+    let entered = false;
+    let hideScheduled = false;
+
+    const hideLoader = () => {
+      if (!entered || !assetsReady || hideScheduled) return;
+      hideScheduled = true;
+      window.setTimeout(() => {
+        loader.classList.add("gallery-loader--hidden");
+        window.setTimeout(() => loader.remove(), 450);
+      }, 1200);
+    };
+
+    if (!assetsReady) {
+      Promise.all(eagerImages.map((image) => new Promise<void>((resolve) => {
+        image.addEventListener("load", () => resolve(), { once: true });
+        image.addEventListener("error", () => resolve(), { once: true });
+      }))).then(() => {
+        assetsReady = true;
+        hideLoader();
+      });
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      entered = true;
+      loader.classList.add("gallery-loader--active");
+      observer.disconnect();
+      hideLoader();
+    }, { rootMargin: "0px" });
+
+    observer.observe(gallery);
+
+    // Never keep the archive hidden indefinitely on slow or interrupted media requests.
+    window.setTimeout(() => {
+      assetsReady = true;
+      hideLoader();
+    }, 4500);
+  }
+</script>
+
+<style>
+  .edition-hero { min-height: 68svh; padding: clamp(5rem, 11vw, 10rem) clamp(1.25rem, 4vw, 4rem) 3rem; display: grid; grid-template-columns: 1fr 2fr; grid-template-rows: auto 1fr auto; gap: 2rem; border-bottom: 1px solid var(--color-line); }
+  .edition-hero__back, .edition-hero__index, .edition-hero__meta { font: .65rem/1.4 var(--font-mono); letter-spacing: .12em; color: var(--color-subtle); }
+  .edition-hero__index { justify-self: end; font-size: clamp(2rem, 6vw, 7rem); color: var(--color-text); }
+  .edition-hero h1 { grid-column: 1 / -1; align-self: end; font-size: clamp(4rem, 13vw, 13rem); line-height: .78; letter-spacing: -.075em; font-weight: 400; text-transform: lowercase; max-width: 12ch; }
+  .edition-hero__meta { grid-column: 2; display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--color-line); padding-top: .8rem; }
+  .edition-context { padding: 2rem clamp(1.25rem, 4vw, 4rem); display: grid; grid-template-columns: .75fr .75fr 1.5fr auto; gap: 1.5rem; align-items: start; border-bottom: 1px solid var(--color-line); font: .65rem/1.5 var(--font-mono); letter-spacing: .08em; color: var(--color-subtle); }
+  .edition-context a { color: var(--color-text); text-decoration: underline; text-underline-offset: .25rem; }
+  .edition-facts { padding: 0 clamp(1.25rem, 4vw, 4rem); border-bottom: 1px solid var(--color-line); }
+  .edition-facts > div { display: grid; grid-template-columns: 1fr 3fr; gap: 2rem; padding: 1.25rem 0; border-top: 1px solid var(--color-line); }
+  .edition-facts > div:first-child { border-top: 0; }
+  .edition-facts span { font: .6rem/1.5 var(--font-mono); letter-spacing: .1em; color: var(--color-subtle); }
+  .edition-facts p { font-size: clamp(1rem, 1.8vw, 1.35rem); line-height: 1.35; }
+  .edition-schedule { padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 4vw, 4rem); display: grid; grid-template-columns: 1fr 3fr; gap: 2rem; border-bottom: 1px solid var(--color-line); }
+  .edition-schedule > p, .edition-schedule time { font: .65rem/1.4 var(--font-mono); letter-spacing: .1em; color: var(--color-subtle); }
+  .edition-schedule h2 { margin-bottom: 2.5rem; font-size: clamp(2.5rem, 6vw, 6.5rem); line-height: .9; letter-spacing: -.055em; font-weight: 400; text-transform: lowercase; }
+  .edition-schedule ol { list-style: none; margin: 0; padding: 0; }
+  .edition-schedule li { display: grid; grid-template-columns: minmax(7rem, .65fr) 2fr; gap: 1.5rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
+  .edition-schedule li span { font-size: clamp(1rem, 1.8vw, 1.45rem); line-height: 1.2; }
+  .edition-note { padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 4vw, 4rem); border-bottom: 1px solid var(--color-line); }
+  .edition-note p { max-width: 34ch; font-size: clamp(1.8rem, 4vw, 4rem); line-height: 1.03; letter-spacing: -.04em; }
+  .media-grid { position: relative; min-height: 60svh; padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 4vw, 4rem); display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(2rem, 5vw, 6rem) clamp(1rem, 2vw, 2rem); }
+  .gallery-loader { position: fixed; inset: 4rem 0 0; z-index: 48; display: grid; place-items: center; align-content: center; gap: 1rem; background: var(--color-bg); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease, visibility .4s ease; }
+  .gallery-loader--active { opacity: 1; visibility: visible; }
+  .gallery-loader video { width: clamp(6rem, 9vw, 8.5rem); aspect-ratio: 1; object-fit: cover; mix-blend-mode: screen; }
+  .gallery-loader span { font: .58rem/1 var(--font-mono); letter-spacing: .14em; color: var(--color-subtle); }
+  .gallery-loader--hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .gallery-loader { display: none; } }
+  .media-item { grid-column: span 5; margin: 0; }
+  .media-item:nth-child(even) { grid-column: 7 / span 6; }
+  .media-item--wide { grid-column: 1 / span 8; }
+  .media-item img, .media-item iframe, .media-item video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(1); border: 0; background: #111; transition: filter .35s ease; }
+  .media-item:hover img { filter: grayscale(0); }
+  .media-item--video iframe, .media-item--video video { aspect-ratio: 16 / 9; filter: grayscale(1); }
+  .media-item--video:hover video { filter: grayscale(0); }
+  .empty-state { min-height: 46svh; padding: 5rem clamp(1.25rem, 4vw, 4rem); display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+  .empty-state p { font-size: clamp(2rem, 5vw, 5rem); letter-spacing: -.04em; max-width: 15ch; }
+  .empty-state a { font: .7rem/1 var(--font-mono); text-decoration: underline; }
+  .edition-nav { padding: 4rem clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--color-line); }
+  .edition-nav a { display: flex; justify-content: space-between; font-size: clamp(1.7rem, 4vw, 4rem); }
+  @media (max-width: 760px) {
+    .edition-hero { grid-template-columns: 1fr auto; }
+    .edition-hero__meta { grid-column: 1 / -1; }
+    .edition-context { grid-template-columns: 1fr; }
+    .edition-facts > div { grid-template-columns: 1fr; gap: .5rem; }
+    .edition-schedule { grid-template-columns: 1fr; }
+    .media-item, .media-item:nth-child(even), .media-item--wide { grid-column: 1 / -1; }
+  }
+</style>

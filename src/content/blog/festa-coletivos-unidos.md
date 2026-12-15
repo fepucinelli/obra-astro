@@ -5,7 +5,7 @@ date: 2024-05-10
 cover: "/images/blog/placeholder.jpg"
 category: evento-coletivo
 tags: ["coletivos", "parceria", "são paulo", "resistência"]
-draft: false
+draft: true
 ---
 
 Quatro coletivos. Uma noite. Uma mensagem.

@@ -5,7 +5,7 @@ date: 2024-02-20
 embedUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 duration: "1:15:22"
 tags: ["urbano", "são paulo", "field recording", "techno"]
-draft: false
+draft: true
 ---
 
 São Paulo como instrumento.

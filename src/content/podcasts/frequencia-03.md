@@ -5,7 +5,7 @@ date: 2024-03-25
 embedUrl: "https://soundcloud.com/obra-coletivo/frequencia-03"
 duration: "1:45:03"
 tags: ["resistência", "diversidade", "afrobeat", "experimental"]
-draft: false
+draft: true
 ---
 
 Frequência #03 é dedicado às vozes que constroem a cena mas raramente são colocadas em evidência.

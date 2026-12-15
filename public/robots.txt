@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://obra.xyz/sitemap-index.xml

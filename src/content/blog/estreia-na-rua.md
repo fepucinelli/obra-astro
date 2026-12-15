@@ -5,7 +5,7 @@ date: 2024-03-15
 cover: "/images/blog/placeholder.jpg"
 category: evento-rua
 tags: ["soundsystem", "street", "estreia", "são paulo"]
-draft: false
+draft: true
 ---
 
 O barulho chegou antes de qualquer coisa. Um grave profundo reverberando entre os prédios do centro, atraindo olhares curiosos de quem passava.

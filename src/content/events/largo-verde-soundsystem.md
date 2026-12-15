@@ -4,7 +4,7 @@ description: "Ocupação cultural gratuita no Largo Verde. Soundsystem ao ar liv
 date: 2024-09-14
 image: "/images/blog/placeholder.jpg"
 location: "Largo Verde, São Paulo"
-draft: false
+draft: true
 ---
 
 A rua como palco. O som como ferramenta política.
