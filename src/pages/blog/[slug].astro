@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_URL } from "../../lib/schema";
 import { getCollection, getEntry } from "astro:content";
 
 export async function getStaticPaths() {
@@ -51,11 +52,11 @@ const categoryLabel = categoryLabels[post.data.category] ?? post.data.category;
       "description": post.data.description ?? "",
       "image": post.data.cover ?? "",
       "datePublished": post.data.date.toISOString(),
-      "url": `https://obra.xyz/blog/${post.slug}`,
+      "url": `${SITE_URL}/blog/${post.slug}`,
       "publisher": {
         "@type": "Organization",
         "name": "OBRA",
-        "url": "https://obra.xyz"
+        "url": SITE_URL
       }
     })} />
   </Fragment>

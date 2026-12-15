@@ -17,7 +17,7 @@ import {
 
 const {
   title,
-  description = "Festa e coletivo de música eletrônica de Pelotas. Desde 2019, a Obra transforma pesquisa musical em pista, com o techno como ponto de partida.",
+  description = "Obra é festa e coletivo de música eletrônica de Pelotas (RS). Arquivo com fotos, vídeos e lineups das edições desde 2019.",
   ogImage = "/og-default.jpg",
   ogImageAlt = "Obra — festa e coletivo de música eletrônica de Pelotas",
   ogType = "website",
@@ -25,8 +25,8 @@ const {
   structuredData = [],
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://obra.xyz");
-const ogImageURL = new URL(ogImage, Astro.site || "https://obra.xyz");
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(ogImage, Astro.site);
 const isPublicLaunch = process.env.PUBLIC_SITE_INDEXABLE === "true";
 const extraStructuredData = Array.isArray(structuredData) ? structuredData : [structuredData];
 const pageSchemaTypes = new Set(["WebPage", "AboutPage", "CollectionPage", "ImageGallery"]);
@@ -106,7 +106,7 @@ const jsonLdGraph = [
   </head>
   <body class="bg-obra-black text-obra-white min-h-screen font-body">
     <!-- Skip link -->
-    <a href="#main-content" class="skip-link">Pular para conteúdo principal</a>
+    <a href="#main-content" class="skip-link">pular para o conteúdo principal</a>
 
     <!-- Grain overlay -->
     <div class="grain-overlay" aria-hidden="true"></div>
@@ -128,8 +128,13 @@ const jsonLdGraph = [
           <li><a href="/sobre" class="transition-colors">sobre</a></li>
         </ul>
         <!-- Mobile menu button -->
-        <button id="mobile-menu-btn" class="md:hidden font-mono text-sm tracking-widest" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-nav">
-          MENU
+        <button id="mobile-menu-btn" class="group md:hidden -mr-2 p-2" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg class="block group-aria-expanded:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M3 7h18M3 12h18M3 17h18" />
+          </svg>
+          <svg class="hidden group-aria-expanded:block" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
         </button>
       </nav>
       <!-- Mobile nav -->
@@ -164,7 +169,7 @@ const jsonLdGraph = [
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
         <div>
           <img src="/images/obra-logo-combined-white.png" alt="OBRA" class="h-32 mb-2" />
-          <p class="font-body text-obra-muted text-sm">desde 2019, pesquisa musical transformada em pista.</p>
+          <p class="font-body text-obra-muted text-sm">festa e coletivo · pelotas, rs</p>
         </div>
         <div class="flex flex-col items-start md:items-end gap-5 text-obra-muted">
           <div class="flex gap-8 font-mono text-xs tracking-widest uppercase">
@@ -203,7 +208,7 @@ const jsonLdGraph = [
         </div>
       </div>
       <div class="mt-8 pt-8 border-t border-obra-muted/20">
-        <p class="font-mono text-xs text-obra-muted tracking-wider">© 2026 Obra</p>
+        <p class="font-mono text-xs text-obra-muted tracking-wider">© 2026 obra</p>
       </div>
     </footer>
 
@@ -286,13 +291,13 @@ const jsonLdGraph = [
         if (isHidden) {
           nav?.classList.remove("hidden");
           btn.setAttribute("aria-expanded", "true");
-          btn.textContent = "FECHAR";
+          btn.setAttribute("aria-label", "Fechar menu");
           const firstLink = nav?.querySelector<HTMLElement>("a");
           firstLink?.focus({ preventScroll: true });
         } else {
           nav?.classList.add("hidden");
           btn.setAttribute("aria-expanded", "false");
-          btn.textContent = "MENU";
+          btn.setAttribute("aria-label", "Abrir menu");
           btn.focus();
         }
       });

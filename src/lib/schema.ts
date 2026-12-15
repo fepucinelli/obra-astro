@@ -3,7 +3,7 @@ import { driveThumbnail } from "../data/archive";
 
 export type JsonLd = Record<string, unknown>;
 
-export const SITE_URL = "https://obra.xyz";
+export const SITE_URL = String(import.meta.env.SITE).replace(/\/$/, "");
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
@@ -21,7 +21,7 @@ export const organizationSchema: JsonLd = {
   },
   image: `${SITE_URL}/og-default.jpg`,
   description:
-    "Festa e coletivo de música eletrônica de Pelotas. Desde 2019, a Obra transforma pesquisa musical em pista, com o techno como ponto de partida.",
+    "Obra é festa e coletivo de música eletrônica de Pelotas (RS). Arquivo com fotos, vídeos e lineups das edições desde 2019.",
   foundingDate: "2019",
   foundingLocation: {
     "@type": "Place",

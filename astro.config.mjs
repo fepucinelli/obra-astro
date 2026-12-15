@@ -4,8 +4,11 @@ import tailwind from "@astrojs/tailwind";
 import vercel from "@astrojs/vercel";
 import sitemap from "@astrojs/sitemap";
 
+// Public site URL. Set PUBLIC_SITE_URL in Vercel once the official domain is live.
+const SITE_URL = (process.env.PUBLIC_SITE_URL || "https://obra-astro.vercel.app").replace(/\/$/, "");
+
 export default defineConfig({
-  site: "https://obra.xyz",
+  site: SITE_URL,
   output: "static",
   adapter: vercel(),
   vite: {

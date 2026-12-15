@@ -97,7 +97,7 @@ export const archive: ArchiveEdition[] = [
       { date: "24.06.2021", artists: "Gan:s" },
       { date: "01.07.2021", artists: "Xoxottini" },
       { date: "08.07.2021", artists: "Gabdame" },
-      { date: "29.07.2021", artists: "Crizel" },
+      { date: "29.07.2021", artists: "Pedro Crizel" },
       { date: "05.08.2021", artists: "Morible" },
       { date: "12.08.2021", artists: "Linda Green" },
       { date: "26.08.2021", artists: "Brod" },

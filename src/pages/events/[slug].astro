@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_URL } from "../../lib/schema";
 import { getCollection } from "astro:content";
 
 export async function getStaticPaths() {
@@ -35,7 +36,7 @@ const weekday = date.toLocaleDateString("pt-BR", { weekday: "long" });
       "description": event.data.description ?? "",
       "startDate": event.data.date.toISOString(),
       "image": event.data.image ?? "",
-      "url": `https://obra.xyz/events/${event.slug}`,
+      "url": `${SITE_URL}/events/${event.slug}`,
       "location": event.data.location ? {
         "@type": "Place",
         "name": event.data.location
@@ -43,7 +44,7 @@ const weekday = date.toLocaleDateString("pt-BR", { weekday: "long" });
       "organizer": {
         "@type": "Organization",
         "name": "OBRA",
-        "url": "https://obra.xyz"
+        "url": SITE_URL
       },
       "offers": event.data.ticketUrl ? {
         "@type": "Offer",

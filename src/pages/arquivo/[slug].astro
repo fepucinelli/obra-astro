@@ -98,7 +98,7 @@ const structuredData = [
           ) : item.src ? (
             <video controls playsinline preload="metadata" poster={item.poster}>
               <source src={item.src} type="video/mp4" />
-              seu navegador não consegue reproduzir este vídeo.
+              teu navegador não consegue reproduzir este vídeo.
             </video>
           ) : (
             <iframe src={drivePreview(item.id)} title={`${edition.name}: ${item.title}`} allow="autoplay; fullscreen" loading="lazy"></iframe>
