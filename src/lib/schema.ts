@@ -21,7 +21,7 @@ export const organizationSchema: JsonLd = {
   },
   image: `${SITE_URL}/og-default.jpg`,
   description:
-    "Obra é festa e coletivo de música eletrônica de Pelotas (RS). Arquivo com fotos, vídeos e lineups das edições desde 2019.",
+    "Obra é festa e coletivo de música eletrônica de Pelotas (RS), com o techno como base. Arquivo com fotos, vídeos e lineups das edições desde 2019.",
   foundingDate: "2019",
   foundingLocation: {
     "@type": "Place",
@@ -37,6 +37,11 @@ export const organizationSchema: JsonLd = {
   },
   knowsAbout: [
     "techno",
+    "house",
+    "electro",
+    "breaks",
+    "trance",
+    "bass music",
     "música eletrônica underground",
     "pesquisa musical",
     "curadoria musical",
@@ -63,7 +68,7 @@ export const websiteSchema: JsonLd = {
   name: "Obra",
   alternateName: "OBRA",
   description:
-    "Site e arquivo da Obra, festa e coletivo de música eletrônica de Pelotas.",
+    "Site e arquivo da Obra, festa de techno e coletivo de música eletrônica de Pelotas (RS).",
   inLanguage: "pt-BR",
   publisher: { "@id": ORGANIZATION_ID },
 };

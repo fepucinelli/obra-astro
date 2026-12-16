@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { breadcrumbSchema, ORGANIZATION_ID, SITE_URL } from "../lib/schema";
 import { archive } from "../data/archive";
 import { getArtists } from "../lib/artists";
+import { faq } from "../data/faq";
 
 const editions = archive.length;
 const partners = new Set(archive.flatMap((edition) => edition.collaborators ?? [])).size;
@@ -11,7 +12,7 @@ const stats = [
   { value: getArtists().length, label: "artistas" },
   { value: partners, label: "coletivos parceiros" },
 ];
-const description = `A Obra começou num galpão em Pelotas, em 2019. São ${editions} edições, com o techno como base e espaço para house, electro, breaks, trance e bass music.`;
+const description = `A Obra começou em Pelotas, em 2019. São ${editions} edições, com o techno como base e espaço para house, electro, breaks, trance e bass music.`;
 
 const structuredData = [
   {
@@ -24,6 +25,16 @@ const structuredData = [
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": ORGANIZATION_ID },
     mainEntity: { "@id": ORGANIZATION_ID },
+  },
+  {
+    "@type": "FAQPage",
+    "@id": `${SITE_URL}/sobre/#faq`,
+    inLanguage: "pt-BR",
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   },
   breadcrumbSchema([
     { name: "Obra", url: `${SITE_URL}/` },
@@ -40,17 +51,17 @@ const structuredData = [
 >
   <header class="about-hero">
     <p class="about-hero__kicker reveal">sobre a obra</p>
-    <h1 class="reveal">começou<br />num galpão.</h1>
+    <h1 class="reveal">começou<br />no galpão.</h1>
   </header>
 
   <section class="about-intro">
     <p class="about-intro__number reveal">01</p>
     <div class="about-intro__copy reveal">
       <p class="about-intro__lead">
-        foi em novembro de 2019. de lá pra cá, {editions} edições.
+        foi em novembro de 2019. de lá pra cá, fizemos {editions} edições.
       </p>
       <p>
-        cinco no galpão, uma na relva, duas no terrário, duas quadras com
+        cinco no Galpão Satolep, uma na relva, duas no terrário, duas quadras com
         Coisinha, Foice e URB Techno Sessions, e passagens pelo Diamantinos,
         pelo Orion e pelo Porto Club. na pandemia, a pista virou live.
       </p>
@@ -82,8 +93,33 @@ const structuredData = [
     </ul>
   </section>
 
+  <section id="perguntas" class="faq" aria-labelledby="faq-title">
+    <p class="faq__number reveal">04</p>
+    <div class="faq__copy">
+      <h2 id="faq-title" class="reveal">pra quem<br />tá chegando.</h2>
+      <dl class="faq__list">
+        {faq.map((item) => (
+          <div class="faq__item reveal">
+            <dt>{item.question}</dt>
+            <dd>
+              {item.answer}
+              {item.link && (
+                <a
+                  href={item.link.href}
+                  {...(item.link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  {item.link.label} <span aria-hidden="true">{item.link.href.startsWith("http") ? "↗" : "→"}</span>
+                </a>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
   <section id="contato" class="contact" aria-labelledby="contact-title">
-    <p class="contact__number reveal">04</p>
+    <p class="contact__number reveal">05</p>
     <div class="contact__copy reveal">
       <h2 id="contact-title">fala com<br />a gente.</h2>
       <p>
@@ -116,8 +152,17 @@ const structuredData = [
   .stats__list span { font: .65rem/1.4 var(--font-mono); letter-spacing: .13em; color: var(--color-subtle); }
   .contact__copy p { max-width: 34rem; font-size: clamp(1.15rem, 2vw, 1.8rem); line-height: 1.35; color: var(--color-subtle); margin-bottom: 2.5rem; }
   .contact__copy a { display: flex; justify-content: space-between; width: min(100%, 42rem); padding: 1rem 0; border-bottom: 1px solid currentColor; font: clamp(.8rem, 1.3vw, 1rem)/1.2 var(--font-mono); letter-spacing: .08em; }
+  .faq { display: grid; grid-template-columns: 1fr 3fr; gap: 2rem; padding: clamp(5rem, 11vw, 10rem) clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--color-line); }
+  .faq__number { font: .65rem/1 var(--font-mono); color: var(--color-subtle); }
+  .faq__copy h2 { font-size: clamp(3rem, 8vw, 8rem); line-height: .86; letter-spacing: -.065em; font-weight: 400; margin-bottom: clamp(3rem, 7vw, 7rem); }
+  .faq__list { margin: 0; max-width: 52rem; margin-left: auto; }
+  .faq__item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.5rem 2rem; padding: 1.75rem 0; border-top: 1px solid var(--color-line); }
+  .faq__item dt { font-size: clamp(1.15rem, 2vw, 1.6rem); line-height: 1.2; letter-spacing: -.02em; }
+  .faq__item dd { margin: 0; font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.45; color: var(--color-subtle); }
+  .faq__item dd a { display: block; width: fit-content; margin-top: .9rem; font: .7rem/1.2 var(--font-mono); letter-spacing: .1em; color: var(--color-text); border-bottom: 1px solid currentColor; padding-bottom: .2rem; }
   @media (max-width: 760px) {
-    .about-hero, .about-intro, .sound-research, .contact, .stats { grid-template-columns: 1fr; }
+    .about-hero, .about-intro, .sound-research, .contact, .stats, .faq { grid-template-columns: 1fr; }
+    .faq__item { grid-template-columns: 1fr; gap: .75rem; }
     .stats__list { grid-template-columns: 1fr; }
   }
 </style>

@@ -26,8 +26,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={edition.name}
-  description={`Fotos e vídeos de ${edition.name} no arquivo da Obra, festa e coletivo de música eletrônica de Pelotas.${edition.context ? ` ${edition.context}` : ""}`}
+  title={`${edition.name} · ${edition.label}`}
+  description={`Fotos e vídeos de ${edition.name} no arquivo da Obra, festa de techno e música eletrônica de Pelotas (RS).${edition.context ? ` ${edition.context}` : ""}`}
   ogImage={cover ? (cover.src ?? driveThumbnail(cover.id, 1920)) : undefined}
   ogImageAlt={`Registro de ${edition.name}`}
   pageType="CollectionPage"
