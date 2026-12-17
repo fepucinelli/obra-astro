@@ -9,6 +9,7 @@ interface Props {
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
+import { ClientRouter } from "astro:transitions";
 import {
   organizationSchema,
   websiteSchema,
@@ -96,6 +97,9 @@ const jsonLdGraph = [
       @import "../styles/global.css";
     </style>
 
+    <!-- Client-side navigation: pages stay static HTML (SEO), but the audio player survives navigation -->
+    <ClientRouter />
+
     <!-- Structured data slot -->
     <slot name="head" />
 
@@ -150,6 +154,7 @@ const jsonLdGraph = [
       <slot />
     </main>
 
+    <div transition:persist="site-audio-player">
     <audio id="site-audio" preload="none">
       <source src="/audio/plastikman-plasmatik.m4a" type="audio/mp4" />
     </audio>
@@ -164,6 +169,7 @@ const jsonLdGraph = [
       <span id="site-audio-indicator" class="h-1.5 w-1.5 rounded-full bg-obra-muted" aria-hidden="true"></span>
       <span id="site-audio-label">ativar som</span>
     </button>
+    </div>
 
     <footer class="border-t border-obra-muted/30 px-6 md:px-12 py-12">
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
@@ -215,10 +221,8 @@ const jsonLdGraph = [
     <script>
       import { initReveal } from "../scripts/initReveal.ts";
 
-      initReveal();
-
-      const btn = document.getElementById("mobile-menu-btn");
-      const nav = document.getElementById("mobile-nav");
+      // With ClientRouter this module runs once; the audio player is persisted across pages,
+      // while header/content are swapped, so page-level wiring re-runs on astro:page-load.
       const audio = document.getElementById("site-audio") as HTMLAudioElement | null;
       const audioToggle = document.getElementById("site-audio-toggle");
       const audioLabel = document.getElementById("site-audio-label");
@@ -286,20 +290,26 @@ const jsonLdGraph = [
         setAudioState(false);
       });
 
-      btn?.addEventListener("click", () => {
-        const isHidden = nav?.classList.contains("hidden");
-        if (isHidden) {
-          nav?.classList.remove("hidden");
-          btn.setAttribute("aria-expanded", "true");
-          btn.setAttribute("aria-label", "Fechar menu");
-          const firstLink = nav?.querySelector<HTMLElement>("a");
-          firstLink?.focus({ preventScroll: true });
-        } else {
-          nav?.classList.add("hidden");
-          btn.setAttribute("aria-expanded", "false");
-          btn.setAttribute("aria-label", "Abrir menu");
-          btn.focus();
-        }
+      document.addEventListener("astro:page-load", () => {
+        initReveal();
+
+        const btn = document.getElementById("mobile-menu-btn");
+        const nav = document.getElementById("mobile-nav");
+        btn?.addEventListener("click", () => {
+          const isHidden = nav?.classList.contains("hidden");
+          if (isHidden) {
+            nav?.classList.remove("hidden");
+            btn.setAttribute("aria-expanded", "true");
+            btn.setAttribute("aria-label", "Fechar menu");
+            const firstLink = nav?.querySelector<HTMLElement>("a");
+            firstLink?.focus({ preventScroll: true });
+          } else {
+            nav?.classList.add("hidden");
+            btn.setAttribute("aria-expanded", "false");
+            btn.setAttribute("aria-label", "Abrir menu");
+            btn.focus();
+          }
+        });
       });
     </script>
   </body>

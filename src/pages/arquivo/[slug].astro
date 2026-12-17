@@ -119,50 +119,52 @@ const structuredData = [
 </BaseLayout>
 
 <script>
-  const gallery = document.querySelector<HTMLElement>(".media-grid");
-  const loader = gallery?.querySelector<HTMLElement>("[data-gallery-loader]");
+  document.addEventListener("astro:page-load", () => {
+    const gallery = document.querySelector<HTMLElement>(".media-grid");
+    const loader = gallery?.querySelector<HTMLElement>("[data-gallery-loader]");
 
-  if (gallery && loader) {
-    const eagerImages = Array.from(gallery.querySelectorAll<HTMLImageElement>("img")).slice(0, 3);
-    let assetsReady = eagerImages.length === 0 || eagerImages.every((image) => image.complete);
-    let entered = false;
-    let hideScheduled = false;
+    if (gallery && loader) {
+      const eagerImages = Array.from(gallery.querySelectorAll<HTMLImageElement>("img")).slice(0, 3);
+      let assetsReady = eagerImages.length === 0 || eagerImages.every((image) => image.complete);
+      let entered = false;
+      let hideScheduled = false;
 
-    const hideLoader = () => {
-      if (!entered || !assetsReady || hideScheduled) return;
-      hideScheduled = true;
+      const hideLoader = () => {
+        if (!entered || !assetsReady || hideScheduled) return;
+        hideScheduled = true;
+        window.setTimeout(() => {
+          loader.classList.add("gallery-loader--hidden");
+          window.setTimeout(() => loader.remove(), 450);
+        }, 1200);
+      };
+
+      if (!assetsReady) {
+        Promise.all(eagerImages.map((image) => new Promise<void>((resolve) => {
+          image.addEventListener("load", () => resolve(), { once: true });
+          image.addEventListener("error", () => resolve(), { once: true });
+        }))).then(() => {
+          assetsReady = true;
+          hideLoader();
+        });
+      }
+
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) return;
+        entered = true;
+        loader.classList.add("gallery-loader--active");
+        observer.disconnect();
+        hideLoader();
+      }, { rootMargin: "0px" });
+
+      observer.observe(gallery);
+
+      // Never keep the archive hidden indefinitely on slow or interrupted media requests.
       window.setTimeout(() => {
-        loader.classList.add("gallery-loader--hidden");
-        window.setTimeout(() => loader.remove(), 450);
-      }, 1200);
-    };
-
-    if (!assetsReady) {
-      Promise.all(eagerImages.map((image) => new Promise<void>((resolve) => {
-        image.addEventListener("load", () => resolve(), { once: true });
-        image.addEventListener("error", () => resolve(), { once: true });
-      }))).then(() => {
         assetsReady = true;
         hideLoader();
-      });
+      }, 4500);
     }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      entered = true;
-      loader.classList.add("gallery-loader--active");
-      observer.disconnect();
-      hideLoader();
-    }, { rootMargin: "0px" });
-
-    observer.observe(gallery);
-
-    // Never keep the archive hidden indefinitely on slow or interrupted media requests.
-    window.setTimeout(() => {
-      assetsReady = true;
-      hideLoader();
-    }, 4500);
-  }
+  });
 </script>
 
 <style>

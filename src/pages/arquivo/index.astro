@@ -114,13 +114,16 @@ const structuredData = [
     card.style.left = `${Math.max(MARGIN, left) - origin.left}px`;
   };
 
-  document.querySelectorAll<HTMLElement>(".artist").forEach((item) => {
-    const open = () => { active = item; place(item); };
-    item.addEventListener("mouseenter", open);
-    item.addEventListener("focusin", open);
+  document.addEventListener("astro:page-load", () => {
+    active = null;
+    document.querySelectorAll<HTMLElement>(".artist").forEach((item) => {
+      const open = () => { active = item; place(item); };
+      item.addEventListener("mouseenter", open);
+      item.addEventListener("focusin", open);
+    });
   });
-  addEventListener("scroll", () => active && place(active), { passive: true });
-  addEventListener("resize", () => active && place(active));
+  addEventListener("scroll", () => active?.isConnected && place(active), { passive: true });
+  addEventListener("resize", () => active?.isConnected && place(active));
 </script>
 
 <style>

@@ -103,11 +103,17 @@ const featured = [...archive].reverse().filter((edition) => edition.media.length
 </BaseLayout>
 
 <script>
-  const heroVideo = document.querySelector<HTMLVideoElement>(".home-hero__video");
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    heroVideo?.pause();
-    heroVideo?.removeAttribute("autoplay");
-  }
+  document.addEventListener("astro:page-load", () => {
+    const heroVideo = document.querySelector<HTMLVideoElement>(".home-hero__video");
+    if (!heroVideo) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      heroVideo.pause();
+      heroVideo.removeAttribute("autoplay");
+    } else {
+      // Autoplay is not always re-triggered for a video swapped in by client-side navigation.
+      heroVideo.play().catch(() => {});
+    }
+  });
 </script>
 
 <style>
